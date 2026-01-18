@@ -1,199 +1,220 @@
-'use client'
+"use client";
 
-import React from "react"
-
-import { useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
-import { createPlan, updatePlan, type CreatePlanPayload } from '@/app/lib/api-services/plans'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { toast } from 'sonner'
-import { X } from 'lucide-react'
+import React, { useState, useEffect } from "react";
+import { useMutation } from "@tanstack/react-query";
+import {
+  createPlan,
+  updatePlan,
+  type CreatePlanPayload,
+} from "@/app/lib/api-services/plans";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
+import { X, Plus } from "lucide-react";
 
 interface PlanModalProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onSuccess?: () => void
-  editingPlan?: any
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
+  editingPlan?: any;
 }
 
-export function PlanModal({ open, onOpenChange, onSuccess, editingPlan }: PlanModalProps) {
+export function PlanModal({
+  open,
+  onOpenChange,
+  onSuccess,
+  editingPlan,
+}: PlanModalProps) {
   const [formData, setFormData] = useState({
-    name: editingPlan?.name || '',
-    price: editingPlan?.price || '',
-    description: editingPlan?.description || '',
-    benefits: editingPlan?.benefits?.map((b: any) => b.text || b) || [],
-  })
+    name: "",
+    price: "",
+    benefits: [] as string[],
+  });
 
-  const [benefitInput, setBenefitInput] = useState('')
+  const [benefitInput, setBenefitInput] = useState("");
+
+  // Critical Fix: Sync state with editingPlan when modal opens
+  useEffect(() => {
+    if (open) {
+      if (editingPlan) {
+        setFormData({
+          name: editingPlan.name || "",
+          price: editingPlan.price?.toString() || "",
+          benefits:
+            editingPlan.benefits?.map((b: any) =>
+              typeof b === "string" ? b : b.text,
+            ) || [],
+        });
+      } else {
+        // Reset for new plan
+        setFormData({ name: "", price: "", benefits: [] });
+      }
+    }
+  }, [editingPlan, open]);
 
   const createMutation = useMutation({
     mutationFn: (payload: CreatePlanPayload) => createPlan(payload),
     onSuccess: () => {
-      toast.success('Plan created successfully')
-      onOpenChange(false)
-      setFormData({ name: '', price: '', description: '', benefits: [] })
-      onSuccess?.()
+      toast.success("Plan created successfully");
+      onOpenChange(false);
+      onSuccess?.();
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to create plan')
+      toast.error(error?.response?.data?.message || "Failed to create plan");
     },
-  })
+  });
 
   const updateMutation = useMutation({
-    mutationFn: (payload: Partial<CreatePlanPayload>) => updatePlan(editingPlan._id, payload),
+    mutationFn: (payload: CreatePlanPayload) =>
+      updatePlan(editingPlan._id, payload),
     onSuccess: () => {
-      toast.success('Plan updated successfully')
-      onOpenChange(false)
-      onSuccess?.()
+      toast.success("Plan updated successfully");
+      onOpenChange(false);
+      onSuccess?.();
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || 'Failed to update plan')
+      toast.error(error?.response?.data?.message || "Failed to update plan");
     },
-  })
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
 
-    if (!formData.name || !formData.price || !formData.description || formData.benefits.length === 0) {
-      toast.error('Please fill all fields and add at least one benefit')
-      return
+    if (!formData.name || !formData.price || formData.benefits.length === 0) {
+      toast.error("Please fill all required fields");
+      return;
     }
 
     const payload: CreatePlanPayload = {
       name: formData.name,
       price: Number(formData.price),
-      description: formData.description,
       benefits: formData.benefits,
-    }
+    };
 
     if (editingPlan) {
-      updateMutation.mutate(payload)
+      updateMutation.mutate(payload);
     } else {
-      createMutation.mutate(payload)
+      createMutation.mutate(payload);
     }
-  }
+  };
 
   const addBenefit = () => {
     if (benefitInput.trim()) {
-      setFormData({
-        ...formData,
-        benefits: [...formData.benefits, benefitInput],
-      })
-      setBenefitInput('')
+      setFormData((prev) => ({
+        ...prev,
+        benefits: [...prev.benefits, benefitInput.trim()],
+      }));
+      setBenefitInput("");
     }
-  }
-
-  const removeBenefit = (index: number) => {
-    setFormData({
-      ...formData,
-      benefits: formData.benefits.filter((_, i) => i !== index),
-    })
-  }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{editingPlan ? 'Edit Plan' : 'Add New Plan'}</DialogTitle>
+          <DialogTitle>
+            {editingPlan ? "Edit Plan" : "Add New Plan"}
+          </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Plan Name */}
           <div>
-            <label className="block text-sm font-medium mb-1">Plan Name</label>
+            <label className="text-sm font-medium">Plan Name</label>
             <Input
-              placeholder="e.g., Basic, Premium, Enterprise"
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              required
+              onChange={(e) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
+              placeholder="Basic, Premium..."
             />
           </div>
 
-          {/* Price */}
           <div>
-            <label className="block text-sm font-medium mb-1">Price ($/month)</label>
+            <label className="text-sm font-medium">Price ($/month)</label>
             <Input
               type="number"
-              placeholder="9.99"
               value={formData.price}
-              onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-              required
-              step="0.01"
+              onChange={(e) =>
+                setFormData({ ...formData, price: e.target.value })
+              }
+              placeholder="0.00"
             />
           </div>
 
-          {/* Description */}
           <div>
-            <label className="block text-sm font-medium mb-1">Description</label>
-            <Textarea
-              placeholder="Enter plan description"
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={3}
-              required
-            />
-          </div>
-
-          {/* Benefits */}
-          <div>
-            <label className="block text-sm font-medium mb-1">Benefits</label>
+            <label className="text-sm font-medium">Benefits</label>
             <div className="flex gap-2 mb-2">
               <Input
-                placeholder="Add a benefit"
                 value={benefitInput}
                 onChange={(e) => setBenefitInput(e.target.value)}
-                onKeyPress={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault()
-                    addBenefit()
+                placeholder="Add a benefit..."
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addBenefit();
                   }
                 }}
               />
               <Button
                 type="button"
                 onClick={addBenefit}
-                variant="outline"
+                variant="secondary"
                 size="sm"
               >
-                Add
+                <Plus className="h-4 w-4" />
               </Button>
             </div>
 
-            {/* Benefits List */}
-            <div className="space-y-2">
+            <div className="max-h-32 overflow-y-auto space-y-2">
               {formData.benefits.map((benefit, index) => (
-                <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded">
-                  <span className="text-sm text-gray-700">{benefit}</span>
+                <div
+                  key={index}
+                  className="flex items-center justify-between bg-gray-50 p-2 rounded border"
+                >
+                  <span className="text-xs text-gray-700">{benefit}</span>
                   <button
                     type="button"
-                    onClick={() => removeBenefit(index)}
-                    className="text-red-600 hover:text-red-700"
+                    onClick={() =>
+                      setFormData({
+                        ...formData,
+                        benefits: formData.benefits.filter(
+                          (_, i) => i !== index,
+                        ),
+                      })
+                    }
+                    className="text-red-500 hover:text-red-700"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-3 w-3" />
                   </button>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Submit Button */}
-          <div className="flex justify-end gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <div className="flex justify-end gap-3 mt-6">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="bg-purple-600 hover:bg-purple-700"
+              className="bg-purple-600"
               disabled={createMutation.isPending || updateMutation.isPending}
             >
-              {createMutation.isPending || updateMutation.isPending ? 'Saving...' : 'Save Plan'}
+              {editingPlan ? "Update Plan" : "Create Plan"}
             </Button>
           </div>
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

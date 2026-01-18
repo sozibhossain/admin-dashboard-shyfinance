@@ -9,7 +9,6 @@ export interface Plan {
   _id: string
   name: string
   price: number
-  description: string
   benefits: PlanBenefit[]
   createdAt: string
   updatedAt: string
@@ -27,7 +26,6 @@ export interface PlansResponse {
 export interface CreatePlanPayload {
   name: string
   price: number
-  description: string
   benefits: string[]
 }
 
@@ -58,7 +56,7 @@ export const createPlan = async (payload: CreatePlanPayload) => {
 
 // Update plan
 export const updatePlan = async (id: string, payload: UpdatePlanPayload) => {
-  const response = await axiosInstance.put(`/plans/${id}`, payload)
+  const response = await axiosInstance.patch(`/plans/${id}`, payload)
   return response.data
 }
 
