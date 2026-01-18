@@ -1,6 +1,18 @@
 import axios, { AxiosInstance, AxiosError } from 'axios'
+import { getSession, signOut } from 'next-auth/react'
 
 const baseURL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:5000/api'
+
+const resolveAccessToken = async (): Promise<string | null> => {
+  if (typeof window === 'undefined') return null
+  const session = await getSession()
+  const sessionToken =
+    (session as any)?.accessToken ||
+    (session as any)?.user?.accessToken ||
+    null
+  const localToken = localStorage.getItem('accessToken')
+  return sessionToken || localToken
+}
 
 const axiosInstance: AxiosInstance = axios.create({
   baseURL,
@@ -9,29 +21,23 @@ const axiosInstance: AxiosInstance = axios.create({
   },
 })
 
-// Request interceptor to attach token from session
 axiosInstance.interceptors.request.use(
-  (config) => {
-    if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('accessToken')
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`
-      }
+  async (config) => {
+    const token = await resolveAccessToken()
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`
     }
     return config
   },
   (error) => Promise.reject(error)
 )
 
-// Response interceptor for error handling
 axiosInstance.interceptors.response.use(
   (response) => response,
-  (error: AxiosError) => {
+  async (error: AxiosError) => {
     if (error.response?.status === 401) {
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('accessToken')
-        localStorage.removeItem('refreshToken')
-        window.location.href = '/auth/login'
+        await signOut({ callbackUrl: '/auth/login' })
       }
     }
     return Promise.reject(error)

@@ -1,6 +1,7 @@
 import type { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { login } from './api-services/auth'
+import axios, { AxiosError } from 'axios'
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -36,6 +37,17 @@ export const authOptions: NextAuthOptions = {
 
           throw new Error(response.message || 'Login failed')
         } catch (error) {
+          if (axios.isAxiosError(error)) {
+            const backendMessage =
+              (error.response?.data as any)?.message ||
+              (error.response?.data as any)?.error
+            const message =
+              backendMessage ||
+              (error.response?.status === 401
+                ? 'Invalid email or password'
+                : 'Authentication failed')
+            throw new Error(message)
+          }
           throw new Error(error instanceof Error ? error.message : 'Authentication failed')
         }
       },
@@ -48,10 +60,10 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.accessToken = (user as any).accessToken
-        token.refreshToken = (user as any).refreshToken
-        token.role = (user as any).role
-        token._id = (user as any).id
+        token.accessToken = (user as any).accessToken;
+        token.refreshToken = (user as any).refreshToken;
+        token.role = (user as any).role;
+        token._id = (user as any).id;
         token.user = {
           id: (user as any).id,
           email: (user as any).email,
@@ -62,12 +74,12 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token._id as string
-        (session.user as any).role = token.role
-        (session as any).accessToken = token.accessToken
-        (session as any).refreshToken = token.refreshToken
-        (session as any)._id = token._id
-        (session as any).user = token.user
+        session.user.id = token._id as string;
+        (session.user as any).role = token.role as string | undefined;
+        (session as any).accessToken = token.accessToken as string | undefined;
+        (session as any).refreshToken = token.refreshToken as string | undefined;
+        (session as any)._id = token._id as string | undefined;
+        (session as any).user = token.user;
       }
       return session
     },
