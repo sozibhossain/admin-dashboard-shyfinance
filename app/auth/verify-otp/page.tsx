@@ -1,15 +1,11 @@
 'use client'
 
-import React from "react"
-import { Suspense } from 'react'
-import Loading from './loading'
-
-import { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
-import { verifyOtp } from '@/lib/api-services/auth'
+import { verifyOtp } from '@/app/lib/api-services/auth'
 
 export default function VerifyOtpPage() {
   const router = useRouter()
@@ -141,8 +137,4 @@ export default function VerifyOtpPage() {
       </div>
     </div>
   )
-}
-
-export function Loading() {
-  return null
 }

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getDocuments, deleteDocument } from '@/lib/api-services/documents'
+import { getDocuments, deleteDocument } from '@/app/lib/api-services/documents'
 import { DocumentModal } from './document-modal'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'

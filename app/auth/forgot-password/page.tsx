@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Mail } from 'lucide-react'
 import { toast } from 'sonner'
-import { forgotPassword } from '@/lib/api-services/auth'
+import { forgotPassword } from '@/app/lib/api-services/auth'
 
 export default function ForgotPasswordPage() {
   const router = useRouter()

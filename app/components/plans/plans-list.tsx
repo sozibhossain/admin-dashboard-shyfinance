@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { getPlans, deletePlan } from '@/lib/api-services/plans'
+import { getPlans, deletePlan } from '@/app/lib/api-services/plans'
 import { PlanModal } from './plan-modal'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'

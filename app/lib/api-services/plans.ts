@@ -1,4 +1,4 @@
-import axiosInstance from '@/lib/api'
+import axiosInstance from '../api'
 
 export interface PlanBenefit {
   _id: string

@@ -1,9 +1,8 @@
 'use client'
 
-import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { getCategories, type Category } from ''
+import { getCategories, type Category } from '@/app/lib/api-services/categories'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -38,7 +37,7 @@ export function CategoriesList() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['categories', page, search],
-    queryFn: () => getCategories(page, 10, search || undefined),
+    queryFn: () => getCategories({ page, limit: 10, search: search || undefined }),
   })
 
   const categories = data?.data.items || []

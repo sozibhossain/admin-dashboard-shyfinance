@@ -1,7 +1,7 @@
 'use client'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { DocumentsList } from '@/components/documents/documents-list'
+import { DocumentsList } from '@/app/components/documents/documents-list'
 import { Toaster } from 'sonner'
 import { useMemo } from 'react'
 

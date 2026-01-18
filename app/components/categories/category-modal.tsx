@@ -4,7 +4,7 @@ import React from "react"
 
 import { useState, useEffect } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { createCategory, updateCategory, type Category } from '@/lib/api-services/categories'
+import { createCategory, updateCategory, type Category } from '@/app/lib/api-services/categories'
 import {
   Dialog,
   DialogContent,

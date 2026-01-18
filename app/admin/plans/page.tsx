@@ -1,7 +1,7 @@
 'use client'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { PlansList } from '@/components/plans/plans-list'
+import { PlansList } from '@/app/components/plans/plans-list'
 import { Toaster } from 'sonner'
 import { useMemo } from 'react'
 

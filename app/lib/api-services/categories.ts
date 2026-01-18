@@ -24,8 +24,14 @@ export interface CategoryResponse {
   data: Category
 }
 
+export interface GetCategoriesParams {
+  page?: number
+  limit?: number
+  search?: string
+}
+
 // Get all categories with pagination
-export const getCategories = async (page: number = 1, limit: number = 10, search?: string) => {
+export const getCategories = async ({ page = 1, limit = 10, search }: GetCategoriesParams = {}) => {
   const response = await axiosInstance.get<CategoriesResponse>('/categories', {
     params: {
       page,

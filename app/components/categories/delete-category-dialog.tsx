@@ -1,7 +1,7 @@
 'use client'
 
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { deleteCategory, type Category } from '@/lib/api-services/categories'
+import { deleteCategory, type Category } from '@/app/lib/api-services/categories'
 import {
   AlertDialog,
   AlertDialogAction,
