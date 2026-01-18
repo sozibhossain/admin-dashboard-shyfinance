@@ -1,75 +1,50 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import { cn } from '@/lib/utils'
-import { Button } from '@/components/ui/button'
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   Users,
-  FileText,
+  CloudUpload, // or FileText
   Crown,
   Settings,
-  List,
-} from 'lucide-react'
+} from "lucide-react";
 
 const navItems = [
-  {
-    href: '/admin/dashboard',
-    label: 'Dashboard',
-    icon: LayoutDashboard,
-  },
-  {
-    href: '/admin/users',
-    label: 'Total Users',
-    icon: Users,
-  },
-  {
-    href: '/admin/documents',
-    label: 'Upload Document',
-    icon: FileText,
-  },
-  {
-    href: '/admin/categories',
-    label: 'Categories',
-    icon: List,
-  },
-  {
-    href: '/admin/plans',
-    label: 'Manage Plans',
-    icon: Crown,
-  },
-  {
-    href: '/admin/settings',
-    label: 'Settings',
-    icon: Settings,
-  },
-]
+  { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/users", label: "Total Users", icon: Users },
+  { href: "/admin/documents", label: "Upload Document", icon: CloudUpload },
+  { href: "/admin/plans", label: "Manage Plans", icon: Crown },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
+];
+
 
 export function SidebarNav() {
-  const pathname = usePathname()
+  const pathname = usePathname();
 
   return (
-    <nav className="space-y-2">
+    <nav className="flex flex-col gap-2">
       {navItems.map((item) => {
-        const Icon = item.icon
-        const isActive = pathname === item.href || pathname.startsWith(item.href)
+        const Icon = item.icon;
+        const isActive = pathname === item.href;
 
         return (
-          <Link key={item.href} href={item.href}>
-            <Button
-              variant="ghost"
+          <Link key={item.href} href={item.href} className="w-full">
+            <div
               className={cn(
-                'w-full justify-start gap-3 px-4 py-2 text-left text-sm font-medium',
-                isActive && 'bg-purple-100 text-purple-700 hover:bg-purple-100'
+                "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-medium",
+                isActive
+                  ? "bg-gradient-to-r from-[#8E54E9] to-[#4776E6] text-white shadow-md"
+                  : "text-slate-500 hover:bg-slate-50"
               )}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className={cn("h-5 w-5", isActive ? "text-white" : "text-slate-400")} />
               {item.label}
-            </Button>
+            </div>
           </Link>
-        )
+        );
       })}
     </nav>
-  )
+  );
 }

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 function page() {
-  redirect("admin/dashboard");
+  redirect("/admin/dashboard");
 }
 
 export default page;

@@ -58,14 +58,11 @@ export interface GetDocumentsParams {
 
 // Get all documents with pagination and filters
 export const getDocuments = async (params: GetDocumentsParams = {}) => {
-  const { page = 1, limit = 10, search = '', category = '', sort = '-createdAt' } = params
+  const { page = 1, limit = 10 } = params
   const response = await axiosInstance.get<DocumentsResponse>('/documents', {
     params: {
       page,
-      limit,
-      search,
-      category,
-      sort,
+      limit
     },
   })
   return response.data

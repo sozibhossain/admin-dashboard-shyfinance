@@ -1,19 +1,16 @@
-'use client'
+"use client";
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { DocumentsList } from '@/app/components/documents/documents-list'
-import { Toaster } from 'sonner'
-import { useMemo } from 'react'
+import AdminLayout from "@/app/components/admin-layout";
+import { DocumentsList } from "@/app/components/documents/documents-list";
 
 export default function DocumentsPage() {
-  const queryClient = useMemo(() => new QueryClient(), [])
-
   return (
-    <QueryClientProvider client={queryClient}>
-      <div className="space-y-6">
-        <DocumentsList />
-      </div>
-      <Toaster position="top-right" />
-    </QueryClientProvider>
-  )
+    <AdminLayout>
+      <>
+        <div className="space-y-6">
+          <DocumentsList />
+        </div>
+      </>
+    </AdminLayout>
+  );
 }
